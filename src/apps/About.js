@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import {
+    Image,
     Linking,
     ScrollView,
     StyleSheet,
     Text,
     useWindowDimensions,
-    View
+    View,
 } from 'react-native';
 
 const VERSIE = '1.0.0';
@@ -22,11 +23,11 @@ export default function AboutScreen() {
       {/* Developer kaart */}
       <View style={[styles.devCard, isLandscape && styles.devCardLandscape]}>
         <View style={styles.avatarContainer}>
-          {/* Foto placeholder - vervang door eigen foto */}
-          <View style={styles.avatarPlaceholder}>
-            <Text style={styles.avatarInitials}>👨‍💻</Text>
-          </View>
-        </View>
+            <Image
+                source={require('../../assets/images/profilePicture.jpg')}
+                style={styles.avatarImage}
+            />
+            </View>
         <Text style={styles.devNaam}>Kayan Kabukale</Text>
         <Text style={styles.devBio}>
             Schoolopdracht 2025-2026 Leerjaar 2
@@ -105,6 +106,14 @@ export default function AboutScreen() {
 }
 
 const styles = StyleSheet.create({
+
+avatarImage: {
+  width: 96,
+  height: 96,
+  borderRadius: 48,
+  borderWidth: 3,
+  borderColor: '#E85D04',
+    },
   container: {
     flex: 1,
     backgroundColor: '#0F0F1A',

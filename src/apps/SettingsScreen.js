@@ -1,19 +1,19 @@
-import React, { useState } from 'react';
-import {
-  View, Text, StyleSheet, TouchableOpacity, ScrollView,
-  useWindowDimensions, Alert, ActivityIndicator, Switch,
-} from 'react-native';
-import * as Location from 'expo-location';
 import { Ionicons } from '@expo/vector-icons';
+import * as Location from 'expo-location';
+import { useState } from 'react';
+import {
+    ActivityIndicator,
+    Alert,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    useWindowDimensions,
+    View,
+} from 'react-native';
 import { useAppContext } from '../states/AppContext';
 
-const REGIO_COÖRDINATEN = {
-  noord: { minLat: 52.3, maxLat: 53.6, minLon: 4.5, maxLon: 7.3 },
-  midden: { minLat: 51.5, maxLat: 52.5, minLon: 3.8, maxLon: 7.1 },
-  zuid: { minLat: 50.7, maxLat: 51.7, minLon: 3.3, maxLon: 6.2 },
-};
-
-function bepaalRegioVanLocatie(lat, lon) {
+function bepaalRegioVanLocatie(lat) {
   if (lat >= 52.4) return 'noord';
   if (lat >= 51.6) return 'midden';
   return 'zuid';
@@ -46,18 +46,26 @@ export default function SettingsScreen() {
 
   const bepaalRegioViaGPS = async () => {
     setLoadingGPS(true);
+
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
+
       if (status !== 'granted') {
         Alert.alert('Geen toegang', 'Locatietoegang is vereist om de regio automatisch te bepalen.');
         return;
       }
-      const locatie = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+
+      const locatie = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      });
+
       const { latitude, longitude } = locatie.coords;
-      const gevondenRegio = bepaalRegioVanLocatie(latitude, longitude);
+      const gevondenRegio = bepaalRegioVanLocatie(latitude);
+
       updateRegio(gevondenRegio);
+
       Alert.alert(
-        'Regio bepaald ✓',
+        'Regio bepaald',
         `Op basis van je locatie (${latitude.toFixed(2)}°N, ${longitude.toFixed(2)}°O) is regio ${REGIO_INFO[gevondenRegio].naam} gekozen.`
       );
     } catch (e) {
@@ -68,9 +76,14 @@ export default function SettingsScreen() {
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={[styles.content, isLandscape && styles.contentLandscape]}>
-      {/* Regio sectie */}
-      <View style={styles.sectie}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={[
+        styles.content,
+        isLandscape && styles.contentLandscape,
+      ]}
+    >
+      <View style={[styles.sectie, isLandscape && styles.sectieLandscape]}>
         <Text style={styles.sectieKop}>Regio</Text>
 
         <TouchableOpacity
@@ -84,6 +97,7 @@ export default function SettingsScreen() {
           ) : (
             <Ionicons name="locate" size={20} color="#fff" />
           )}
+
           <Text style={styles.gpsKnopTekst}>
             {loadingGPS ? 'Locatie bepalen…' : 'Regio via GPS bepalen'}
           </Text>
@@ -91,52 +105,62 @@ export default function SettingsScreen() {
 
         <Text style={styles.ofTekst}>— of kies handmatig —</Text>
 
-        <View style={styles.regioKaarten}>
+        <View style={[styles.regioKaarten, isLandscape && styles.regioKaartenLandscape]}>
           {Object.entries(REGIO_INFO).map(([key, info]) => (
             <TouchableOpacity
               key={key}
-              style={[styles.regioKaart, regio === key && styles.regioKaartActief]}
+              style={[
+                styles.regioKaart,
+                isLandscape && styles.regioKaartLandscape,
+                regio === key && styles.regioKaartActief,
+              ]}
               onPress={() => updateRegio(key)}
               activeOpacity={0.8}
             >
               <Text style={[styles.regioNaam, regio === key && styles.regioNaamActief]}>
                 {info.naam}
               </Text>
-              <Text style={styles.regioBeschrijving} numberOfLines={3}>{info.beschrijving}</Text>
-              {regio === key && (
-                <View style={styles.checkmark}>
-                  <Ionicons name="checkmark" size={14} color="#fff" />
-                </View>
-              )}
+
+              <Text style={styles.regioBeschrijving} numberOfLines={isLandscape ? 2 : 3}>
+                {info.beschrijving}
+              </Text>
+
             </TouchableOpacity>
           ))}
         </View>
       </View>
+      
 
-      {/* Schooljaar sectie */}
-      <View style={styles.sectie}>
+      <View style={[styles.sectie, isLandscape && styles.sectieLandscape]}>
         <Text style={styles.sectieKop}>Schooljaar</Text>
-        <View style={styles.schooljaarLijst}>
+
+        <View style={[styles.schooljaarLijst, isLandscape && styles.schooljaarGrid]}>
           {SCHOOLJAREN.map((jaar) => (
             <TouchableOpacity
               key={jaar}
-              style={[styles.schooljaarItem, schooljaar === jaar && styles.schooljaarActief]}
+              style={[
+                styles.schooljaarItem,
+                isLandscape && styles.schooljaarItemLandscape,
+                schooljaar === jaar && styles.schooljaarActief,
+              ]}
               onPress={() => updateSchooljaar(jaar)}
               activeOpacity={0.8}
             >
-              <Text style={[styles.schooljaarTekst, schooljaar === jaar && styles.schooljaarTekstActief]}>
+              <Text
+                style={[
+                  styles.schooljaarTekst,
+                  schooljaar === jaar && styles.schooljaarTekstActief,
+                ]}
+              >
                 {jaar}
               </Text>
-              {schooljaar === jaar && (
-                <Ionicons name="checkmark-circle" size={20} color="#E85D04" />
-              )}
+
             </TouchableOpacity>
           ))}
         </View>
       </View>
 
-      {/* Huidige instellingen */}
-      <View style={styles.samenvatting}>
+      <View style={[styles.samenvatting, isLandscape && styles.samenvattingLandscape]}>
         <Ionicons name="information-circle-outline" size={16} color="#6B7280" />
         <Text style={styles.samenvattingTekst}>
           Actief: Regio {REGIO_INFO[regio]?.naam} • Schooljaar {schooljaar}
@@ -155,18 +179,25 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 20,
   },
-  contentLandscape: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 16,
-  },
-  sectie: {
+contentLandscape: {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  justifyContent: 'center', // horizontaal centreren
+  alignItems: 'flex-start',
+  gap: 12,
+  paddingHorizontal: 20,
+},  sectie: {
     backgroundColor: '#1A1A2E',
     borderRadius: 20,
     padding: 16,
     borderWidth: 1,
     borderColor: '#2D2D44',
+    width: '100%',
   },
+  sectieLandscape: {
+  width: '45%',
+  maxWidth: 450,
+},
   sectieKop: {
     color: '#FFFFFF',
     fontSize: 17,
@@ -201,6 +232,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
   },
+  regioKaartenLandscape: {
+    padding: 8,
+  },
   regioKaart: {
     flex: 1,
     backgroundColor: '#0F0F1A',
@@ -210,10 +244,18 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#2D2D44',
     position: 'relative',
+    minHeight: 105,
+    justifyContent: 'center',
+
+  },
+  regioKaartLandscape: {
+    padding: 10,
+    minHeight: 95,
   },
   regioKaartActief: {
     borderColor: '#E85D04',
     backgroundColor: 'rgba(232, 93, 4, 0.08)',
+    
   },
   regioNaam: {
     color: '#9CA3AF',
@@ -244,24 +286,36 @@ const styles = StyleSheet.create({
   schooljaarLijst: {
     gap: 8,
   },
-  schooljaarItem: {
+  schooljaarGrid: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#0F0F1A',
-    borderRadius: 12,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: '#2D2D44',
+    flexWrap: 'wrap',
+  },
+  schooljaarItem: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'center',
+  backgroundColor: '#0F0F1A',
+  borderRadius: 12,
+  padding: 14,
+  borderWidth: 1,
+  borderColor: '#2D2D44',
+  position: 'relative',
+
+    
+  },
+  schooljaarItemLandscape: {
+    width: '48%',
   },
   schooljaarActief: {
     borderColor: '#E85D04',
     backgroundColor: 'rgba(232, 93, 4, 0.06)',
+    
   },
   schooljaarTekst: {
     color: '#9CA3AF',
     fontSize: 15,
     fontWeight: '500',
+    
   },
   schooljaarTekstActief: {
     color: '#FFFFFF',
@@ -276,10 +330,18 @@ const styles = StyleSheet.create({
     padding: 12,
     borderWidth: 1,
     borderColor: '#2D2D44',
+    width: '100%',
+  },
+  samenvattingLandscape: {
+    width: '100%',
   },
   samenvattingTekst: {
     color: '#6B7280',
     fontSize: 13,
     flex: 1,
   },
+  checkIcon: {
+  position: 'absolute',
+  right: 12,
+},
 });
